@@ -1,19 +1,20 @@
 :root {
-  --bg-1: #fff6d6;
-  --bg-2: #ffe3ec;
-  --card: rgba(255, 253, 247, 0.95);
-  --text: #2a2428;
-  --muted: #665860;
-  --primary: #c96480;
-  --primary-hover: #ad4d68;
-  --primary-soft: #fff0f5;
-  --accent: #e9c46a;
+  --bg-1: #f2f6f9;
+  --bg-2: #e7eef2;
+  --card: rgba(255, 254, 251, 0.96);
+  --text: #1e293b;
+  --muted: #526071;
+  --primary: #2b5b84;
+  --primary-hover: #1f4566;
+  --primary-soft: #eaf2f8;
+  --accent: #4f8a78;
   --ok-bg: #dcfce7;
-  --ok-border: #16a34a;
+  --ok-border: #15803d;
   --ko-bg: #fee2e2;
-  --ko-border: #dc2626;
-  --border: rgba(201, 100, 128, 0.35);
+  --ko-border: #b91c1c;
+  --border: rgba(43, 91, 132, 0.22);
 }
+
 * {
   box-sizing: border-box;
 }
@@ -27,18 +28,18 @@ body {
   position: relative;
   overflow-x: hidden;
   background:
-    radial-gradient(circle at 15% 20%, rgba(255, 224, 130, 0.55), transparent 45%),
-    radial-gradient(circle at 85% 80%, rgba(248, 187, 208, 0.6), transparent 45%),
+    radial-gradient(circle at 15% 18%, rgba(79, 138, 120, 0.14), transparent 42%),
+    radial-gradient(circle at 85% 82%, rgba(43, 91, 132, 0.14), transparent 45%),
     repeating-linear-gradient(
-      45deg,
-      rgba(255, 248, 214, 0.45) 0px,
-      rgba(255, 248, 214, 0.45) 18px,
-      rgba(255, 228, 238, 0.45) 18px,
-      rgba(255, 228, 238, 0.45) 36px
-    );
+      to bottom,
+      rgba(43, 91, 132, 0.04) 0px,
+      rgba(43, 91, 132, 0.04) 1px,
+      transparent 1px,
+      transparent 28px
+    ),
+    linear-gradient(160deg, var(--bg-1), var(--bg-2));
 }
 
-/* Décor d'arrière-plan */
 .decor-layer {
   position: fixed;
   inset: 0;
@@ -50,44 +51,44 @@ body {
 .decor-blob {
   position: absolute;
   border-radius: 999px;
-  filter: blur(45px);
-  opacity: 0.55;
+  filter: blur(50px);
+  opacity: 0.45;
 }
 
 .blob-1 {
   width: 280px;
   height: 280px;
-  background: #ffe082;
-  top: -60px;
+  background: #bfd7ea;
+  top: -70px;
   left: -60px;
 }
 
 .blob-2 {
   width: 320px;
   height: 320px;
-  background: #f8bbd0;
+  background: #c8e3d9;
   bottom: -90px;
   right: -70px;
 }
 
 .floating-item {
   position: absolute;
-  font-size: 26px;
-  opacity: 0.34;
+  font-size: 24px;
+  opacity: 0.28;
   animation: floatSlow 9s ease-in-out infinite;
   user-select: none;
 }
 
 .f1 { top: 10%; left: 7%; animation-delay: 0s; }
 .f2 { top: 22%; right: 9%; font-size: 22px; animation-delay: -2s; }
-.f3 { bottom: 18%; left: 10%; font-size: 24px; animation-delay: -4s; }
-.f4 { bottom: 12%; right: 12%; font-size: 28px; animation-delay: -6s; }
+.f3 { bottom: 18%; left: 10%; font-size: 22px; animation-delay: -4s; }
+.f4 { bottom: 12%; right: 12%; font-size: 25px; animation-delay: -6s; }
 .f5 { top: 55%; left: 4%; font-size: 20px; animation-delay: -3s; }
-.f6 { top: 64%; right: 5%; font-size: 22px; animation-delay: -5s; }
+.f6 { top: 64%; right: 5%; font-size: 21px; animation-delay: -5s; }
 
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px) rotate(0deg); }
-  50% { transform: translateY(-12px) rotate(6deg); }
+  50% { transform: translateY(-10px) rotate(4deg); }
 }
 
 .container {
@@ -97,48 +98,41 @@ body {
   z-index: 1;
 }
 
-/* Carte façon carte postale pastel jaune et rose */
+/* Carte style fiche / cahier éducatif */
 .card {
   background: var(--card);
-  backdrop-filter: blur(10px);
-  border-radius: 20px;
-  padding: 34px 28px 28px;
-  border: 2px dashed #e5989b;
-  outline: 8px solid #fffdf5;
-  box-shadow:
-    0 0 0 10px #f9c6d4,
-    0 18px 36px rgba(140, 74, 94, 0.16);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 32px 28px 28px;
+  border: 1px solid var(--border);
+  border-left: 6px solid var(--primary);
+  box-shadow: 0 14px 32px rgba(30, 41, 59, 0.09);
   position: relative;
 }
 
 .card::before {
   content: "";
   position: absolute;
-  inset: 0 0 auto 0;
-  height: 10px;
-  border-radius: 18px 18px 0 0;
-  background: repeating-linear-gradient(
-    -45deg,
-    #f4a7b9 0 12px,
-    #fff6d6 12px 24px,
-    #f7d060 24px 36px,
-    #fff6d6 36px 48px
-  );
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 16px 16px 0 0;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
 }
 
 .card::after {
-  content: "POSTE";
+  content: "FICHE 05";
   position: absolute;
-  top: 22px;
+  top: 20px;
   right: 22px;
   padding: 4px 10px;
-  border: 2px solid rgba(201, 100, 128, 0.45);
-  border-radius: 999px;
-  color: rgba(201, 100, 128, 0.65);
+  border: 1.5px solid rgba(43, 91, 132, 0.35);
+  border-radius: 6px;
+  color: rgba(43, 91, 132, 0.75);
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.18em;
-  transform: rotate(10deg);
+  font-weight: 700;
+  letter-spacing: 0.12em;
   pointer-events: none;
 }
 
@@ -159,12 +153,12 @@ body {
 h1 {
   margin: 0 0 6px;
   font-size: 28px;
-  color: #2a2428;
+  color: var(--text);
 }
 
 .progress-bar {
-  height: 11px;
-  background: #f5e5ea;
+  height: 10px;
+  background: #dde6ee;
   border-radius: 999px;
   overflow: hidden;
   margin: 12px 0 24px;
@@ -187,8 +181,8 @@ h1 {
   width: 100%;
   text-align: left;
   padding: 15px 18px;
-  border-radius: 12px;
-  border: 2px solid #ecd4dc;
+  border-radius: 10px;
+  border: 1.5px solid #cbd5e1;
   background: #fff;
   color: var(--text);
   font-size: 16px;
@@ -234,14 +228,14 @@ h1 {
 
 .action-btn {
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 12px 20px;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(201, 100, 128, 0.25);
+  box-shadow: 0 6px 16px rgba(43, 91, 132, 0.22);
   transition: background 0.15s ease, transform 0.12s ease;
 }
 
@@ -251,8 +245,8 @@ h1 {
 }
 
 .action-btn.secondary {
-  background: #f5e5ea;
-  color: #2a2428;
+  background: #e2e8f0;
+  color: var(--text);
   box-shadow: none;
 }
 
@@ -260,12 +254,12 @@ h1 {
   width: 100%;
   max-width: 620px;
   aspect-ratio: 4 / 3;
-  border-radius: 16px;
+  border-radius: 12px;
   overflow: hidden;
-  background: #090d16;
+  background: #0f172a;
   margin: 18px auto 22px;
-  border: 4px solid #fff;
-  box-shadow: 0 12px 28px rgba(140, 74, 94, 0.2);
+  border: 3px solid #cbd5e1;
+  box-shadow: 0 12px 28px rgba(30, 41, 59, 0.16);
 }
 
 .reveal-frame canvas {
