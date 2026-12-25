@@ -3,16 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Parcours CE1 / CE2 — 5 défis</title>
-  <style>
-    <link rel="stylesheet" href="style.css" />
-
-  </style>
+  <title>Carte mystère — 5 questions</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <div class="decor-layer" aria-hidden="true">
+    <div class="decor-blob blob-1"></div>
+    <div class="decor-blob blob-2"></div>
+    <span class="floating-item f1">✉️</span>
+    <span class="floating-item f2">✨</span>
+    <span class="floating-item f3">🌸</span>
+    <span class="floating-item f4">💛</span>
+    <span class="floating-item f5">🌿</span>
+    <span class="floating-item f6">✨</span>
+  </div>
+
   <div class="container">
     <main class="card" id="quiz-view">
-      <h1>Suite de 5 problèmes (CE1 → CE2)</h1>
+      <div class="ribbon">💌 Carte postale mystère</div>
+      <h1>Suite de 5 questions</h1>
       <p id="step-label">Question 1 / 5</p>
       <div class="progress-bar">
         <div class="progress-fill" id="progress-fill"></div>
@@ -28,15 +37,12 @@
     </main>
 
     <section class="card hidden" id="reveal-view" style="text-align: center;">
+      <div class="ribbon">✨ Révélation en cours</div>
       <h2 id="reveal-title">Bonne réponse !</h2>
       <p id="reveal-caption"></p>
 
       <div class="reveal-frame">
-        <img
-          id="reveal-img"
-          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
-          alt="Image mystère en cours d'éclaircissement"
-        />
+        <canvas id="reveal-canvas" aria-label="Image mystère en cours d'apparition"></canvas>
       </div>
 
       <p class="countdown-text" id="countdown-text"></p>
@@ -44,16 +50,13 @@
     </section>
 
     <section class="card hidden" id="final-view" style="text-align: center;">
+      <div class="sparkles" aria-hidden="true">✨ 💌 ✨</div>
       <h2>Parcours terminé</h2>
       <p id="final-score"></p>
       <p id="final-hint"></p>
 
       <div class="reveal-frame">
-        <img
-          id="final-img"
-          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
-          alt="Image mystère finale"
-        />
+        <canvas id="final-canvas" aria-label="Image mystère finale"></canvas>
       </div>
 
       <button id="restart-btn" type="button" class="action-btn">Recommencer le quiz</button>
@@ -70,53 +73,55 @@
       }
 
       try {
-        const questions = [
-  {
-    level: "Question 1",
-    text: "Quel est le 8eme mois de l'année ?",
-    options: ["Juillet", "Août", "Septembre"],
-    answer: 1,
-    explanation: "Le 8e mois de l'année est août."
-  },
-  {
-    level: "Question 2",
-    text: "Comment s'appelle le fait d'ajouter des nombres entre eux ?",
-    options: ["La soustraction", "L'addition", "La division"],
-    answer: 1,
-    explanation: "Ajouter des nombres entre eux s'appelle l'addition."
-  },
-  {
-    level: "Question 3",
-    text: "Quel est le synonyme de "pousser" pour une plante ?",
-    options: ["Grandir", "Fondre", "Sécher"],
-    answer: 0,
-    explanation: "Pour une plante, « grandir » (ou « croître ») est un synonyme de pousser."
-  },
-  {
-    level: "Question 4",
-    text: "Qu'est ce qui annonce le printemps sur les arbres ?",
-    options: ["Les bourgeons", "Les feuilles mortes", "Le givre"],
-    answer: 0,
-    explanation: "Les bourgeons annoncent le printemps sur les arbres."
-  },
-  {
-    level: "Question 5",
-    text: "Dans quel appareil est cuite une brioche ?",
-    options: ["Au congélateur", "Au four", "Au micro-ondes"],
-    answer: 1,
-    explanation: "Une brioche se fait cuire au four."
-  }
-];
+        const IMAGE_SRC =
+          "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80";
 
-        // Réglages progressifs selon le nombre de bonnes réponses (0 à 5)
-        // [blurPx, brightness, contrast, scale]
-        const stages = [
-          [32, 0.12, 0.60, 1.12], // 0/5 : très sombre et flou
-          [24, 0.28, 0.70, 1.09], // 1/5
-          [17, 0.45, 0.80, 1.06], // 2/5
-          [11, 0.65, 0.88, 1.04], // 3/5
-          [5,  0.84, 0.95, 1.02], // 4/5
-          [0,  1.00, 1.00, 1.00]  // 5/5 : totalement clair et net
+        const questions = [
+          {
+            level: "Question 1",
+            text: "Quel est le 8eme mois de l'année",
+            options: ["Juillet", "Août", "Septembre"],
+            answer: 1,
+            explanation: "Le 8e mois de l'année est août."
+          },
+          {
+            level: "Question 2",
+            text: "Comment s'appelle le fait d'ajouter des nombres entre eux",
+            options: ["La soustraction", "L'addition", "La division"],
+            answer: 1,
+            explanation: "Ajouter des nombres entre eux s'appelle l'addition."
+          },
+          {
+            level: "Question 3",
+            text: 'Utilisez un synonyme de "pousser" pour une plante',
+            options: ["Grandir", "Fondre", "Sécher"],
+            answer: 0,
+            explanation: "Pour une plante, « grandir » (ou « croître ») est un synonyme de pousser."
+          },
+          {
+            level: "Question 4",
+            text: "Qu'est ce qui annonce le printemps sur les arbres?",
+            options: ["Les bourgeons", "Les feuilles mortes", "Le givre"],
+            answer: 0,
+            explanation: "Les bourgeons annoncent le printemps sur les arbres."
+          },
+          {
+            level: "Question 5",
+            text: "Ou faisons-nous cuire une brioche?",
+            options: ["Au congélateur", "Au four", "Au micro-ondes"],
+            answer: 1,
+            explanation: "Une brioche se fait cuire au four."
+          }
+        ];
+
+        // [largeurPixels, luminosité] pour chaque palier de bonnes réponses (0 à 5)
+        const pixelStages = [
+          [6, 0.14],
+          [12, 0.30],
+          [22, 0.50],
+          [40, 0.72],
+          [80, 0.88],
+          [900, 1.0]
         ];
 
         const REVEAL_DURATION_MS = 2800;
@@ -127,6 +132,7 @@
         let lastAnswerWasCorrect = false;
         let revealTimer = null;
         let countdownInterval = null;
+        let animFrameId = null;
 
         const quizView = document.getElementById("quiz-view");
         const revealView = document.getElementById("reveal-view");
@@ -142,20 +148,67 @@
 
         const revealTitle = document.getElementById("reveal-title");
         const revealCaption = document.getElementById("reveal-caption");
-        const revealImg = document.getElementById("reveal-img");
+        const revealCanvas = document.getElementById("reveal-canvas");
         const countdownText = document.getElementById("countdown-text");
         const skipRevealBtn = document.getElementById("skip-reveal-btn");
 
         const finalScore = document.getElementById("final-score");
         const finalHint = document.getElementById("final-hint");
-        const finalImg = document.getElementById("final-img");
+        const finalCanvas = document.getElementById("final-canvas");
 
-        function applyStageToImg(imgEl, stageIndex) {
-          const idx = Math.max(0, Math.min(stageIndex, stages.length - 1));
-          const [blur, brightness, contrast, scale] = stages[idx];
-          imgEl.style.filter =
-            "blur(" + blur + "px) brightness(" + brightness + ") contrast(" + contrast + ")";
-          imgEl.style.transform = "scale(" + scale + ")";
+        const sourceImg = new Image();
+        sourceImg.crossOrigin = "anonymous";
+        sourceImg.src = IMAGE_SRC;
+
+        function drawPixelated(canvas, widthPx, brightness) {
+          if (!sourceImg.complete || sourceImg.naturalWidth === 0) return;
+
+          const ratio = sourceImg.naturalHeight / sourceImg.naturalWidth;
+          const targetW = 620;
+          const targetH = Math.round(targetW * ratio);
+
+          const temp = document.createElement("canvas");
+          temp.width = Math.max(1, Math.round(widthPx));
+          temp.height = Math.max(1, Math.round(widthPx * ratio));
+
+          const tctx = temp.getContext("2d");
+          tctx.imageSmoothingEnabled = true;
+          tctx.drawImage(sourceImg, 0, 0, temp.width, temp.height);
+
+          canvas.width = targetW;
+          canvas.height = targetH;
+
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, targetW, targetH);
+          ctx.imageSmoothingEnabled = false;
+          ctx.filter = "brightness(" + brightness + ")";
+          ctx.drawImage(temp, 0, 0, targetW, targetH);
+        }
+
+        function animatePixelReveal(canvas, fromScore, toScore, durationMs) {
+          if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+          }
+
+          const [w0, b0] = pixelStages[Math.min(fromScore, pixelStages.length - 1)];
+          const [w1, b1] = pixelStages[Math.min(toScore, pixelStages.length - 1)];
+          const start = performance.now();
+
+          function frame(now) {
+            const t = Math.min(1, (now - start) / durationMs);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const w = Math.round(w0 * Math.pow(w1 / w0, eased));
+            const b = b0 + (b1 - b0) * eased;
+
+            drawPixelated(canvas, w, b);
+            if (t < 1) {
+              animFrameId = requestAnimationFrame(frame);
+            }
+          }
+
+          drawPixelated(canvas, w0, b0);
+          animFrameId = requestAnimationFrame(frame);
         }
 
         function clearRevealTimers() {
@@ -166,6 +219,10 @@
           if (countdownInterval) {
             clearInterval(countdownInterval);
             countdownInterval = null;
+          }
+          if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
           }
         }
 
@@ -192,13 +249,7 @@
             : "Bonne réponse ! L'image s'éclaircit...";
           revealCaption.textContent = "Clarté : " + newScore + " / 5 bonnes réponses";
 
-          // On pose d'abord l'état sombre précédent sans transition, puis on anime vers le nouvel état
-          revealImg.style.transition = "none";
-          applyStageToImg(revealImg, previousScore);
-          void revealImg.offsetWidth;
-
-          revealImg.style.transition = "filter 1.4s ease, transform 1.4s ease";
-          applyStageToImg(revealImg, newScore);
+          animatePixelReveal(revealCanvas, previousScore, newScore, 1400);
 
           let remainingSec = Math.ceil(REVEAL_DURATION_MS / 1000);
           countdownText.textContent = "Reprise dans " + remainingSec + " s...";
@@ -220,17 +271,16 @@
           revealView.classList.add("hidden");
           finalView.classList.remove("hidden");
 
-          applyStageToImg(finalImg, correctCount);
-          finalScore.textContent = "Score final : " + correctCount + " / 5 bonnes réponses.";
+          const [finalW, finalB] = pixelStages[Math.min(correctCount, pixelStages.length - 1)];
+          drawPixelated(finalCanvas, finalW, finalB);
 
-          if (correctCount === 5) {
-            finalHint.textContent = "Bravo ! L'image est 100 % nette et lumineuse.";
-          } else {
-            finalHint.textContent =
-              "L'image correspond à votre score (" +
-              correctCount +
-              "/5). Réussissez les 5 questions pour la voir nette.";
-          }
+          finalScore.textContent = "Score final : " + correctCount + " / 5 bonnes réponses.";
+          finalHint.textContent =
+            correctCount === 5
+              ? "Bravo ! L'image est 100 % nette et lumineuse."
+              : "L'image correspond à votre score (" +
+                correctCount +
+                "/5). Réussissez les 5 questions pour la voir nette.";
         }
 
         function handleAnswerClick(chosenIdx) {
@@ -254,8 +304,8 @@
             feedbackEl.textContent = "Bravo ! " + q.explanation;
             nextBtn.textContent =
               currentIndex < questions.length - 1
-                ? "Question suivante"
-                : "Résultats";
+                ? "Voir l'image s'éclaircir"
+                : "Découvrir l'image finale";
           } else {
             feedbackEl.textContent = "Pas tout à fait. " + q.explanation;
             nextBtn.textContent =
@@ -271,7 +321,7 @@
           const q = questions[currentIndex];
 
           stepLabel.textContent = "Question " + (currentIndex + 1) + " / " + questions.length;
-          progressFill.style.width = ((currentIndex / questions.length) * 100) + "%";
+          progressFill.style.width = (currentIndex / questions.length) * 100 + "%";
           questionTitle.textContent = q.level;
           questionText.textContent = q.text;
           feedbackEl.textContent = "";
