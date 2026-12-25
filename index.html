@@ -69,15 +69,10 @@
       font-size: 16px;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .choice-btn:hover:not(:disabled) {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .choice-btn.selected {
       border-color: var(--primary);
       background: var(--primary-soft);
     }
@@ -100,12 +95,6 @@
       margin-bottom: 16px;
     }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     .action-btn {
       border: none;
       border-radius: 10px;
@@ -115,16 +104,6 @@
       cursor: pointer;
       background: var(--primary);
       color: #fff;
-    }
-
-    .action-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .action-btn.secondary {
-      background: #e5e7eb;
-      color: #111827;
     }
 
     .reveal-frame {
@@ -161,12 +140,9 @@
       <h2 id="question-title"></h2>
       <p id="question-text"></p>
       <div class="choices" id="choices"></div>
-      <div class="feedback" id="feedback"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
 
-      <div class="actions">
-        <button id="submit-btn" type="button" class="action-btn" disabled>Valider ma réponse</button>
-        <button id="next-btn" type="button" class="action-btn secondary hidden">Question suivante</button>
-      </div>
+      <button id="next-btn" type="button" class="action-btn hidden">Question suivante</button>
     </main>
 
     <section class="card hidden" id="final-view" style="text-align: center;">
@@ -229,7 +205,6 @@
     const blurSteps = [30, 22, 16, 10, 4, 0];
 
     let currentIndex = 0;
-    let selectedIndex = null;
     let correctCount = 0;
     let validated = false;
 
@@ -241,103 +216,26 @@
     const questionText = document.getElementById("question-text");
     const choicesEl = document.getElementById("choices");
     const feedbackEl = document.getElementById("feedback");
-    const submitBtn = document.getElementById("submit-btn");
     const nextBtn = document.getElementById("next-btn");
     const finalScore = document.getElementById("final-score");
     const finalHint = document.getElementById("final-hint");
     const finalImg = document.getElementById("final-img");
 
-    function renderQuestion() {
-      selectedIndex = null;
-      validated = false;
-      const q = questions[currentIndex];
-
-      stepLabel.textContent = `Question ${currentIndex + 1} / ${questions.length}`;
-      progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
-      questionTitle.textContent = q.level;
-      questionText.textContent = q.text;
-      feedbackEl.textContent = "";
-
-      submitBtn.disabled = true;
-      submitBtn.classList.remove("hidden");
-      nextBtn.classList.add("hidden");
-
-      choicesEl.innerHTML = "";
-      q.options.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = opt;
-        btn.addEventListener("click", () => {
-          if (validated) return;
-          selectedIndex = idx;
-          choicesEl.querySelectorAll(".choice-btn").forEach((el, i) => {
-            el.classList.toggle("selected", i === idx);
-          });
-          submitBtn.disabled = false;
-        });
-        choicesEl.appendChild(btn);
-      });
-    }
-
-    submitBtn.addEventListener("click", () => {
-      if (selectedIndex === null || validated) return;
+    function handleAnswerClick(chosenIdx) {
+      if (validated) return;
       validated = true;
 
       const q = questions[currentIndex];
       const buttons = choicesEl.querySelectorAll(".choice-btn");
+
       buttons.forEach((btn, idx) => {
         btn.disabled = true;
         if (idx === q.answer) {
           btn.classList.add("correct");
-        } else if (idx === selectedIndex) {
+        } else if (idx === chosenIdx) {
           btn.classList.add("incorrect");
         }
       });
 
-      if (selectedIndex === q.answer) {
-        correctCount += 1;
-        feedbackEl.textContent = `Bravo ! ${q.explanation}`;
-      } else {
-        feedbackEl.textContent = `Pas tout à fait. ${q.explanation}`;
-      }
-
-      submitBtn.classList.add("hidden");
-      nextBtn.textContent = currentIndex < questions.length - 1 ? "Question suivante" : "Découvrir l'image finale";
-      nextBtn.classList.remove("hidden");
-    });
-
-    nextBtn.addEventListener("click", () => {
-      if (currentIndex < questions.length - 1) {
-        currentIndex += 1;
-        renderQuestion();
-      } else {
-        progressFill.style.width = "100%";
-        quizView.classList.add("hidden");
-        finalView.classList.remove("hidden");
-
-        const blur = blurSteps[Math.min(correctCount, 5)];
-        const scale = 1 + (blur / 30) * 0.1;
-        finalImg.style.filter = `blur(${blur}px) contrast(${0.65 + (correctCount / 5) * 0.35})`;
-        finalImg.style.transform = `scale(${scale})`;
-
-        finalScore.textContent = `Score final : ${correctCount} / 5 bonnes réponses.`;
-        finalHint.textContent =
-          correctCount === 5
-            ? "Image nette à 100 % !"
-            : "Réussissez plus de questions pour rendre l'image encore plus nette.";
-      }
-    });
-
-    document.getElementById("restart-btn").addEventListener("click", () => {
-      currentIndex = 0;
-      correctCount = 0;
-      finalView.classList.add("hidden");
-      quizView.classList.remove("hidden");
-      renderQuestion();
-    });
-
-    renderQuestion();
-  </script>
-</body>
-</html>
+      if (chosenIdx === q.answer) {
+        correct
