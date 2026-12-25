@@ -227,7 +227,7 @@
   },
   {
     level: "Question 3",
-    text: 'Utilisez un synonyme de "pousser" pour une plante',
+    text: "Quel est le synonyme de "pousser" pour une plante ?",
     options: ["Grandir", "Fondre", "Sécher"],
     answer: 0,
     explanation: "Pour une plante, « grandir » (ou « croître ») est un synonyme de pousser."
@@ -241,7 +241,7 @@
   },
   {
     level: "Question 5",
-    text: "Ou faisons-nous cuire une brioche ?",
+    text: "Dans quel appareil est cuite une brioche ?",
     options: ["Au congélateur", "Au four", "Au micro-ondes"],
     answer: 1,
     explanation: "Une brioche se fait cuire au four."
@@ -394,8 +394,8 @@
             feedbackEl.textContent = "Bravo ! " + q.explanation;
             nextBtn.textContent =
               currentIndex < questions.length - 1
-                ? "Voir l'image s'éclaircir"
-                : "Découvrir l'image finale";
+                ? "Question suivante"
+                : "Résultats";
           } else {
             feedbackEl.textContent = "Pas tout à fait. " + q.explanation;
             nextBtn.textContent =
