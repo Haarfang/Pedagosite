@@ -73,8 +73,22 @@
       }
 
       try {
-        const IMAGE_SRC = image25.jpg
-          "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80";
+   const IMAGE_SRC = "./image25.jpg";
+
+const sourceImg = new Image();
+sourceImg.src = IMAGE_SRC;
+
+sourceImg.addEventListener("load", function () {
+  if (!revealView.classList.contains("hidden")) {
+    const [w, b] = pixelStages[Math.min(correctCount, pixelStages.length - 1)];
+    drawPixelated(revealCanvas, w, b);
+  }
+  if (!finalView.classList.contains("hidden")) {
+    const [w, b] = pixelStages[Math.min(correctCount, pixelStages.length - 1)];
+    drawPixelated(finalCanvas, w, b);
+  }
+});
+
 
         const questions = [
           {
