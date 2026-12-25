@@ -95,6 +95,16 @@
       margin-bottom: 16px;
     }
 
+    .error-box {
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
     .action-btn {
       border: none;
       border-radius: 10px;
@@ -106,13 +116,18 @@
       color: #fff;
     }
 
+    .action-btn.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
     .reveal-frame {
       width: 100%;
       max-width: 620px;
       aspect-ratio: 4 / 3;
       border-radius: 12px;
       overflow: hidden;
-      background: #111827;
+      background: #090d16;
       margin: 18px auto 22px;
     }
 
@@ -120,7 +135,13 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: filter 0.6s ease, transform 0.6s ease;
+      transition: filter 1.2s ease, transform 1.2s ease;
+    }
+
+    .countdown-text {
+      color: #4b5563;
+      font-size: 14px;
+      margin-bottom: 14px;
     }
 
     .hidden {
@@ -141,9 +162,26 @@
       <p id="question-text"></p>
       <div class="choices" id="choices"></div>
       <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div id="error-box" class="error-box hidden"></div>
 
       <button id="next-btn" type="button" class="action-btn hidden">Question suivante</button>
     </main>
+
+    <section class="card hidden" id="reveal-view" style="text-align: center;">
+      <h2 id="reveal-title">Bonne réponse !</h2>
+      <p id="reveal-caption"></p>
+
+      <div class="reveal-frame">
+        <img
+          id="reveal-img"
+          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
+          alt="Image mystère en cours d'éclaircissement"
+        />
+      </div>
+
+      <p class="countdown-text" id="countdown-text"></p>
+      <button id="skip-reveal-btn" type="button" class="action-btn secondary">Continuer maintenant</button>
+    </section>
 
     <section class="card hidden" id="final-view" style="text-align: center;">
       <h2>Parcours terminé</h2>
@@ -151,11 +189,10 @@
       <p id="final-hint"></p>
 
       <div class="reveal-frame">
-        <!-- Remplacez par votre image locale sur GitHub (ex: assets/recompense.jpg) -->
         <img
           id="final-img"
           src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
-          alt="Image mystère révélée"
+          alt="Image mystère finale"
         />
       </div>
 
@@ -164,144 +201,98 @@
   </div>
 
   <script>
-    const questions = [
-      {
-        level: "Niveau 1 • CE1",
-        text: "Tom a 18 autocollants. Il en colle 7 sur son cahier. Combien lui en reste-t-il ?",
-        options: ["11", "25", "12"],
-        answer: 0,
-        explanation: "18 - 7 = 11 autocollants."
-      },
-      {
-        level: "Niveau 2 • CE1",
-        text: "Une fleuriste fait 3 bouquets de 5 roses. Combien utilise-t-elle de roses ?",
-        options: ["8 roses", "15 roses", "12 roses"],
-        answer: 1,
-        explanation: "3 × 5 = 15 roses."
-      },
-      {
-        level: "Niveau 3 • CE1/CE2",
-        text: "Nina part à 8 h 30. Le trajet dure 45 minutes. À quelle heure arrive-t-elle ?",
-        options: ["9 h 05", "9 h 15", "9 h 30"],
-        answer: 1,
-        explanation: "8 h 30 + 30 min = 9 h 00, puis + 15 min = 9 h 15."
-      },
-      {
-        level: "Niveau 4 • CE2",
-        text: "Un paquet contient 48 biscuits. On les partage équitablement entre 6 enfants. Combien chacun en a-t-il ?",
-        options: ["6 biscuits", "7 biscuits", "8 biscuits"],
-        answer: 2,
-        explanation: "48 ÷ 6 = 8 biscuits par enfant."
-      },
-      {
-        level: "Niveau 5 • CE2 (défi)",
-        text: "Paul achète un livre à 14 € et un jeu à 23 €. Il paie avec un billet de 50 €. Combien lui rend-on ?",
-        options: ["13 €", "17 €", "27 €"],
-        answer: 0,
-        explanation: "14 + 23 = 37 €, et 50 - 37 = 13 €."
-      }
-    ];
+    (function () {
+      const errorBox = document.getElementById("error-box");
 
-    const blurSteps = [30, 22, 16, 10, 4, 0];
-
-    let currentIndex = 0;
-    let correctCount = 0;
-    let validated = false;
-
-    const quizView = document.getElementById("quiz-view");
-    const finalView = document.getElementById("final-view");
-    const stepLabel = document.getElementById("step-label");
-    const progressFill = document.getElementById("progress-fill");
-    const questionTitle = document.getElementById("question-title");
-    const questionText = document.getElementById("question-text");
-    const choicesEl = document.getElementById("choices");
-    const feedbackEl = document.getElementById("feedback");
-    const nextBtn = document.getElementById("next-btn");
-    const finalScore = document.getElementById("final-score");
-    const finalHint = document.getElementById("final-hint");
-    const finalImg = document.getElementById("final-img");
-
-    function handleAnswerClick(chosenIdx) {
-      if (validated) return;
-      validated = true;
-
-      const q = questions[currentIndex];
-      const buttons = choicesEl.querySelectorAll(".choice-btn");
-
-      buttons.forEach((btn, idx) => {
-        btn.disabled = true;
-        if (idx === q.answer) {
-          btn.classList.add("correct");
-        } else if (idx === chosenIdx) {
-          btn.classList.add("incorrect");
-        }
-      });
-
-      if (chosenIdx === q.answer) {
-        correctCount += 1;
-        feedbackEl.textContent = `Bravo ! ${q.explanation}`;
-      } else {
-        feedbackEl.textContent = `Pas tout à fait. ${q.explanation}`;
+      function showError(msg) {
+        errorBox.textContent = "Erreur d'affichage : " + msg;
+        errorBox.classList.remove("hidden");
       }
 
-      nextBtn.textContent =
-        currentIndex < questions.length - 1 ? "Question suivante" : "Découvrir l'image finale";
-      nextBtn.classList.remove("hidden");
-    }
+      try {
+        const questions = [
+          {
+            level: "Niveau 1 • CE1",
+            text: "Tom a 18 autocollants. Il en colle 7 sur son cahier. Combien lui en reste-t-il ?",
+            options: ["11", "25", "12"],
+            answer: 0,
+            explanation: "18 - 7 = 11 autocollants."
+          },
+          {
+            level: "Niveau 2 • CE1",
+            text: "Une fleuriste fait 3 bouquets de 5 roses. Combien utilise-t-elle de roses ?",
+            options: ["8 roses", "15 roses", "12 roses"],
+            answer: 1,
+            explanation: "3 × 5 = 15 roses."
+          },
+          {
+            level: "Niveau 3 • CE1/CE2",
+            text: "Nina part à 8 h 30. Le trajet dure 45 minutes. À quelle heure arrive-t-elle ?",
+            options: ["9 h 05", "9 h 15", "9 h 30"],
+            answer: 1,
+            explanation: "8 h 30 + 30 min = 9 h 00, puis + 15 min = 9 h 15."
+          },
+          {
+            level: "Niveau 4 • CE2",
+            text: "Un paquet contient 48 biscuits. On les partage équitablement entre 6 enfants. Combien chacun en a-t-il ?",
+            options: ["6 biscuits", "7 biscuits", "8 biscuits"],
+            answer: 2,
+            explanation: "48 ÷ 6 = 8 biscuits par enfant."
+          },
+          {
+            level: "Niveau 5 • CE2 (défi)",
+            text: "Paul achète un livre à 14 € et un jeu à 23 €. Il paie avec un billet de 50 €. Combien lui rend-on ?",
+            options: ["13 €", "17 €", "27 €"],
+            answer: 0,
+            explanation: "14 + 23 = 37 €, et 50 - 37 = 13 €."
+          }
+        ];
 
-    function renderQuestion() {
-      validated = false;
-      const q = questions[currentIndex];
+        // Réglages progressifs selon le nombre de bonnes réponses (0 à 5)
+        // [blurPx, brightness, contrast, scale]
+        const stages = [
+          [32, 0.12, 0.60, 1.12], // 0/5 : très sombre et flou
+          [24, 0.28, 0.70, 1.09], // 1/5
+          [17, 0.45, 0.80, 1.06], // 2/5
+          [11, 0.65, 0.88, 1.04], // 3/5
+          [5,  0.84, 0.95, 1.02], // 4/5
+          [0,  1.00, 1.00, 1.00]  // 5/5 : totalement clair et net
+        ];
 
-      stepLabel.textContent = `Question ${currentIndex + 1} / ${questions.length}`;
-      progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
-      questionTitle.textContent = q.level;
-      questionText.textContent = q.text;
-      feedbackEl.textContent = "";
-      nextBtn.classList.add("hidden");
+        const REVEAL_DURATION_MS = 2800;
 
-      choicesEl.innerHTML = "";
-      q.options.forEach((opt, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "choice-btn";
-        btn.textContent = opt;
-        btn.addEventListener("click", () => handleAnswerClick(idx));
-        choicesEl.appendChild(btn);
-      });
-    }
+        let currentIndex = 0;
+        let correctCount = 0;
+        let validated = false;
+        let lastAnswerWasCorrect = false;
+        let revealTimer = null;
+        let countdownInterval = null;
 
-    nextBtn.addEventListener("click", () => {
-      if (currentIndex < questions.length - 1) {
-        currentIndex += 1;
-        renderQuestion();
-      } else {
-        progressFill.style.width = "100%";
-        quizView.classList.add("hidden");
-        finalView.classList.remove("hidden");
+        const quizView = document.getElementById("quiz-view");
+        const revealView = document.getElementById("reveal-view");
+        const finalView = document.getElementById("final-view");
 
-        const blur = blurSteps[Math.min(correctCount, 5)];
-        const scale = 1 + (blur / 30) * 0.1;
-        finalImg.style.filter = `blur(${blur}px) contrast(${0.65 + (correctCount / 5) * 0.35})`;
-        finalImg.style.transform = `scale(${scale})`;
+        const stepLabel = document.getElementById("step-label");
+        const progressFill = document.getElementById("progress-fill");
+        const questionTitle = document.getElementById("question-title");
+        const questionText = document.getElementById("question-text");
+        const choicesEl = document.getElementById("choices");
+        const feedbackEl = document.getElementById("feedback");
+        const nextBtn = document.getElementById("next-btn");
 
-        finalScore.textContent = `Score final : ${correctCount} / 5 bonnes réponses.`;
-        finalHint.textContent =
-          correctCount === 5
-            ? "Image nette à 100 % !"
-            : "Réussissez plus de questions pour rendre l'image encore plus nette.";
-      }
-    });
+        const revealTitle = document.getElementById("reveal-title");
+        const revealCaption = document.getElementById("reveal-caption");
+        const revealImg = document.getElementById("reveal-img");
+        const countdownText = document.getElementById("countdown-text");
+        const skipRevealBtn = document.getElementById("skip-reveal-btn");
 
-    document.getElementById("restart-btn").addEventListener("click", () => {
-      currentIndex = 0;
-      correctCount = 0;
-      finalView.classList.add("hidden");
-      quizView.classList.remove("hidden");
-      renderQuestion();
-    });
+        const finalScore = document.getElementById("final-score");
+        const finalHint = document.getElementById("final-hint");
+        const finalImg = document.getElementById("final-img");
 
-    renderQuestion();
-  </script>
-</body>
-</html>
+        function applyStageToImg(imgEl, stageIndex) {
+          const idx = Math.max(0, Math.min(stageIndex, stages.length - 1));
+          const [blur, brightness, contrast, scale] = stages[idx];
+          imgEl.style.filter =
+            "blur(" + blur + "px) brightness(" + brightness + ") contrast(" + contrast + ")";
+          imgEl.style.transform = "
