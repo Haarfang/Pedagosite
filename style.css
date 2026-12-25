@@ -1,16 +1,32 @@
-
-/* Couleurs & fond carte postale (jaune pastel + rose pastel) */
 :root {
   --bg-1: #fff6d6;
   --bg-2: #ffe3ec;
+  --card: rgba(255, 253, 247, 0.95);
+  --text: #2a2428;
+  --muted: #665860;
   --primary: #c96480;
   --primary-hover: #ad4d68;
   --primary-soft: #fff0f5;
   --accent: #e9c46a;
+  --ok-bg: #dcfce7;
+  --ok-border: #16a34a;
+  --ko-bg: #fee2e2;
+  --ko-border: #dc2626;
   --border: rgba(201, 100, 128, 0.35);
 }
 
+* {
+  box-sizing: border-box;
+}
+
 body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--text);
+  margin: 0;
+  min-height: 100vh;
+  padding: 32px 18px;
+  position: relative;
+  overflow-x: hidden;
   background:
     radial-gradient(circle at 15% 20%, rgba(255, 224, 130, 0.55), transparent 45%),
     radial-gradient(circle at 85% 80%, rgba(248, 187, 208, 0.6), transparent 45%),
@@ -23,16 +39,79 @@ body {
     );
 }
 
-/* Bordure dentelée / timbre de carte postale sur .card */
+/* Décor d'arrière-plan */
+.decor-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.decor-blob {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(45px);
+  opacity: 0.55;
+}
+
+.blob-1 {
+  width: 280px;
+  height: 280px;
+  background: #ffe082;
+  top: -60px;
+  left: -60px;
+}
+
+.blob-2 {
+  width: 320px;
+  height: 320px;
+  background: #f8bbd0;
+  bottom: -90px;
+  right: -70px;
+}
+
+.floating-item {
+  position: absolute;
+  font-size: 26px;
+  opacity: 0.34;
+  animation: floatSlow 9s ease-in-out infinite;
+  user-select: none;
+}
+
+.f1 { top: 10%; left: 7%; animation-delay: 0s; }
+.f2 { top: 22%; right: 9%; font-size: 22px; animation-delay: -2s; }
+.f3 { bottom: 18%; left: 10%; font-size: 24px; animation-delay: -4s; }
+.f4 { bottom: 12%; right: 12%; font-size: 28px; animation-delay: -6s; }
+.f5 { top: 55%; left: 4%; font-size: 20px; animation-delay: -3s; }
+.f6 { top: 64%; right: 5%; font-size: 22px; animation-delay: -5s; }
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-12px) rotate(6deg); }
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+/* Carte façon carte postale pastel jaune et rose */
 .card {
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 34px 28px 28px;
   border: 2px dashed #e5989b;
   outline: 8px solid #fffdf5;
   box-shadow:
     0 0 0 10px #f9c6d4,
-    0 18px 36px rgba(140, 74, 94, 0.14);
+    0 18px 36px rgba(140, 74, 94, 0.16);
+  position: relative;
 }
 
-/* Liseré façon bord aérien de carte postale en haut de la carte */
 .card::before {
   content: "";
   position: absolute;
@@ -48,11 +127,10 @@ body {
   );
 }
 
-/* Faux tampon postal discret en haut à droite */
 .card::after {
   content: "POSTE";
   position: absolute;
-  top: 20px;
+  top: 22px;
   right: 22px;
   padding: 4px 10px;
   border: 2px solid rgba(201, 100, 128, 0.45);
@@ -63,4 +141,154 @@ body {
   letter-spacing: 0.18em;
   transform: rotate(10deg);
   pointer-events: none;
+}
+
+.ribbon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  color: #2a2428;
+}
+
+.progress-bar {
+  height: 11px;
+  background: #f5e5ea;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 12px 0 24px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width 0.35s ease;
+}
+
+.choices {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.choice-btn {
+  width: 100%;
+  text-align: left;
+  padding: 15px 18px;
+  border-radius: 12px;
+  border: 2px solid #ecd4dc;
+  background: #fff;
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateX(3px);
+}
+
+.choice-btn.correct {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+  color: #14532d;
+}
+
+.choice-btn.incorrect {
+  border-color: var(--ko-border);
+  background: var(--ko-bg);
+  color: #7f1d1d;
+}
+
+.feedback {
+  min-height: 24px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.error-box {
+  background: #fef2f2;
+  border: 1px solid #ef4444;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.action-btn {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(201, 100, 128, 0.25);
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.action-btn:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+}
+
+.action-btn.secondary {
+  background: #f5e5ea;
+  color: #2a2428;
+  box-shadow: none;
+}
+
+.reveal-frame {
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #090d16;
+  margin: 18px auto 22px;
+  border: 4px solid #fff;
+  box-shadow: 0 12px 28px rgba(140, 74, 94, 0.2);
+}
+
+.reveal-frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.countdown-text {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+
+.sparkles {
+  font-size: 24px;
+  letter-spacing: 8px;
+  margin-bottom: 8px;
+}
+
+.hidden {
+  display: none;
 }
