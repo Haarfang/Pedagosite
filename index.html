@@ -3,76 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quiz CE1 / CE2</title>
+  <title>Parcours CE1 / CE2 — 5 défis</title>
   <style>
-    :root {
-      --bg: #f4f7fb;
-      --card: #ffffff;
-      --text: #1f2937;
-      --primary: #2563eb;
-      --ok-bg: #dcfce7;
-      --ok-border: #16a34a;
-      --ko-bg: #fee2e2;
-      --ko-border: #dc2626;
-    }
-
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      background: #f4f7fb;
+      color: #1f2937;
       margin: 0;
       padding: 24px;
     }
 
-    .container {
-      max-width: 760px;
+    .layout {
+      max-width: 980px;
       margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr;
+      gap: 24px;
+      align-items: start;
     }
 
-    h1 {
-      margin-bottom: 6px;
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
     }
 
-    .subtitle {
-      color: #4b5563;
-      margin-top: 0;
-      margin-bottom: 24px;
+    .card, .reveal-panel {
+      background: #fff;
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
     }
 
-    .question-card {
-      background: var(--card);
-      border-radius: 12px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      border: 2px solid transparent;
+    .reveal-panel {
+      position: sticky;
+      top: 24px;
+      text-align: center;
     }
 
-    .question-card.correct {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-    }
-
-    .question-card.incorrect {
-      background: var(--ko-bg);
-      border-color: var(--ko-border);
-    }
-
-    .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 700;
-      background: #dbeafe;
-      color: var(--primary);
-      padding: 3px 8px;
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
       border-radius: 999px;
-      margin-bottom: 8px;
+      overflow: hidden;
+      margin: 12px 0 20px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      transition: width 0.3s ease;
     }
 
     .choices {
       display: grid;
       gap: 10px;
-      margin-top: 12px;
+      margin: 14px 0;
     }
 
     .choice {
@@ -82,185 +69,269 @@
       padding: 10px 12px;
       border: 1px solid #d1d5db;
       border-radius: 8px;
-      background: #fff;
       cursor: pointer;
     }
 
-    .choice input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      cursor: pointer;
+    .reveal-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111827;
+      margin: 12px 0;
+    }
+
+    .reveal-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Niveau 0 : très flou ; passe à 0px à 5/5 bonnes réponses */
+      filter: blur(28px) contrast(0.7);
+      transform: scale(1.08);
+      transition: filter 0.5s ease, transform 0.5s ease;
     }
 
     .feedback {
-      margin-top: 10px;
-      font-size: 14px;
+      min-height: 22px;
       font-weight: 600;
-      min-height: 20px;
-    }
-
-    .actions {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 20px;
+      margin-bottom: 12px;
     }
 
     button {
       border: none;
       border-radius: 8px;
-      padding: 12px 18px;
-      font-size: 15px;
+      padding: 11px 16px;
       font-weight: 600;
       cursor: pointer;
-    }
-
-    #validate-btn {
-      background: var(--primary);
+      background: #2563eb;
       color: #fff;
     }
 
-    #reset-btn {
+    button.secondary {
       background: #e5e7eb;
       color: #111827;
+      margin-left: 8px;
     }
 
-    #score {
-      margin-top: 18px;
-      font-size: 18px;
-      font-weight: 700;
+    .hidden {
+      display: none;
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <h1>Exercices CE1 / CE2</h1>
-    <p class="subtitle">Coche une case par exercice puis clique sur <strong>Valider mes réponses</strong>.</p>
+  <div class="layout">
+    <main class="card" id="quiz-view">
+      <h1>Suite de 5 problèmes (CE1 → CE2)</h1>
+      <p id="step-label">Question 1 / 5</p>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
 
-    <div id="quiz"></div>
+      <h2 id="question-title"></h2>
+      <p id="question-text"></p>
+      <div class="choices" id="choices"></div>
+      <div class="feedback" id="feedback"></div>
 
-    <div class="actions">
-      <button id="validate-btn" type="button">Valider mes réponses</button>
-      <button id="reset-btn" type="button">Recommencer</button>
-    </div>
+      <button id="submit-btn" type="button">Valider cette question</button>
+      <button id="next-btn" type="button" class="secondary hidden">Question suivante</button>
+    </main>
 
-    <div id="score" aria-live="polite"></div>
-  </main>
+    <aside class="reveal-panel">
+      <h3>Image mystère</h3>
+      <p id="clarity-label">Clarté : 0 / 5 réussites</p>
+      <div class="reveal-frame">
+        <!-- Remplacez l'URL par votre image déposée sur GitHub (ex: assets/recompense.jpg) -->
+        <img
+          id="mystery-img"
+          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
+          alt="Image mystère à débloquer"
+        />
+      </div>
+      <button id="open-final-btn" type="button" class="hidden">Ouvrir la page finale</button>
+    </aside>
+
+    <section class="card hidden" id="final-view" style="grid-column: 1 / -1; text-align: center;">
+      <h2>Bravo ! Parcours terminé</h2>
+      <p id="final-score"></p>
+      <div class="reveal-frame" style="max-width: 640px; margin: 16px auto;">
+        <img
+          id="final-img"
+          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
+          alt="Image finale nette"
+          style="filter: none; transform: none;"
+        />
+      </div>
+      <button id="restart-btn" type="button">Recommencer le quiz</button>
+    </section>
+  </div>
 
   <script>
-    const exercises = [
+    const questions = [
       {
-        id: "ex1",
-        level: "CE1 • Calcul",
-        prompt: "Léo a 24 billes. Il en gagne 15 à la récréation. Combien a-t-il de billes maintenant ?",
-        options: ["39 billes", "49 billes", "9 billes"],
+        level: "Niveau 1 • CE1",
+        text: "Tom a 18 autocollants. Il en colle 7 sur son cahier. Combien lui en reste-t-il ?",
+        options: ["11", "25", "12"],
         answer: 0,
-        explanation: "24 + 15 = 39 billes."
+        explanation: "18 - 7 = 11 autocollants."
       },
       {
-        id: "ex2",
-        level: "CE1/CE2 • Français",
-        prompt: "Quelle phrase est correctement accordée au pluriel ?",
-        options: [
-          "Les petits chats boivent du lait.",
-          "Les petit chats boivent du lait.",
-          "Les petits chat boit du lait."
-        ],
-        answer: 0,
-        explanation: "Le déterminant « Les » entraîne le pluriel sur « petits » et « chats »."
+        level: "Niveau 2 • CE1",
+        text: "Une fleuriste fait 3 bouquets de 5 roses. Combien utilise-t-elle de roses ?",
+        options: ["8 roses", "15 roses", "12 roses"],
+        answer: 1,
+        explanation: "3 × 5 = 15 roses."
       },
       {
-        id: "ex3",
-        level: "CE2 • Problème",
-        prompt: "Une boîte contient 6 œufs. Maman achète 4 boîtes. Combien y a-t-il d'œufs en tout ?",
-        options: ["10 œufs", "20 œufs", "24 œufs"],
+        level: "Niveau 3 • CE1/CE2",
+        text: "Nina part à 8 h 30. Le trajet dure 45 minutes. À quelle heure arrive-t-elle ?",
+        options: ["9 h 05", "9 h 15", "9 h 30"],
+        answer: 1,
+        explanation: "8 h 30 + 30 min = 9 h 00, puis + 15 min = 9 h 15."
+      },
+      {
+        level: "Niveau 4 • CE2",
+        text: "Un paquet contient 48 biscuits. On les partage équitablement entre 6 enfants. Combien chacun en a-t-il ?",
+        options: ["6 biscuits", "7 biscuits", "8 biscuits"],
         answer: 2,
-        explanation: "4 × 6 = 24 œufs."
+        explanation: "48 ÷ 6 = 8 biscuits par enfant."
+      },
+      {
+        level: "Niveau 5 • CE2 (défi)",
+        text: "Paul achète un livre à 14 € et un jeu à 23 €. Il paie avec un billet de 50 €. Combien lui rend-on ?",
+        options: ["13 €", "17 €", "27 €"],
+        answer: 0,
+        explanation: "14 + 23 = 37 €, et 50 - 37 = 13 €."
       }
     ];
 
-    const quizEl = document.getElementById("quiz");
-    const scoreEl = document.getElementById("score");
+    // Flou décroissant selon le nombre de bonnes réponses (0 à 5)
+    const blurSteps = [28, 20, 14, 8, 3, 0];
 
-    function renderQuiz() {
-      quizEl.innerHTML = "";
-      scoreEl.textContent = "";
+    let currentIndex = 0;
+    let correctCount = 0;
+    let answered = false;
 
-      exercises.forEach((ex, index) => {
-        const card = document.createElement("section");
-        card.className = "question-card";
-        card.dataset.id = ex.id;
+    const stepLabel = document.getElementById("step-label");
+    const progressFill = document.getElementById("progress-fill");
+    const questionTitle = document.getElementById("question-title");
+    const questionText = document.getElementById("question-text");
+    const choicesEl = document.getElementById("choices");
+    const feedbackEl = document.getElementById("feedback");
+    const submitBtn = document.getElementById("submit-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const clarityLabel = document.getElementById("clarity-label");
+    const mysteryImg = document.getElementById("mystery-img");
+    const openFinalBtn = document.getElementById("open-final-btn");
+    const quizView = document.getElementById("quiz-view");
+    const revealPanel = document.querySelector(".reveal-panel");
+    const finalView = document.getElementById("final-view");
+    const finalScore = document.getElementById("final-score");
 
-        const choicesHtml = ex.options
-          .map(
-            (opt, optIndex) => `
-              <label class="choice">
-                <input type="checkbox" name="${ex.id}" value="${optIndex}" />
-                <span>${opt}</span>
-              </label>
-            `
-          )
-          .join("");
+    function updateImageClarity() {
+      const blur = blurSteps[Math.min(correctCount, 5)];
+      const scale = 1 + (blur / 28) * 0.08;
+      mysteryImg.style.filter = `blur(${blur}px) contrast(${0.7 + (correctCount / 5) * 0.3})`;
+      mysteryImg.style.transform = `scale(${scale})`;
+      clarityLabel.textContent = `Clarté : ${correctCount} / 5 réussites`;
+    }
 
-        card.innerHTML = `
-          <span class="badge">${ex.level}</span>
-          <div><strong>Exercice ${index + 1} :</strong> ${ex.prompt}</div>
-          <div class="choices">${choicesHtml}</div>
-          <div class="feedback"></div>
-        `;
+    function renderQuestion() {
+      answered = false;
+      const q = questions[currentIndex];
+      stepLabel.textContent = `Question ${currentIndex + 1} / ${questions.length}`;
+      progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
+      questionTitle.textContent = q.level;
+      questionText.textContent = q.text;
+      feedbackEl.textContent = "";
+      nextBtn.classList.add("hidden");
+      submitBtn.disabled = false;
 
-        // Comportement "case unique" par exercice (on décoche les autres si on en clique une)
-        const boxes = card.querySelectorAll('input[type="checkbox"]');
-        boxes.forEach((box) => {
-          box.addEventListener("change", () => {
-            if (box.checked) {
-              boxes.forEach((other) => {
-                if (other !== box) other.checked = false;
-              });
-            }
-          });
+      choicesEl.innerHTML = q.options
+        .map(
+          (opt, idx) => `
+            <label class="choice">
+              <input type="checkbox" name="q" value="${idx}" />
+              <span>${opt}</span>
+            </label>
+          `
+        )
+        .join("");
+
+      const boxes = choicesEl.querySelectorAll('input[type="checkbox"]');
+      boxes.forEach((box) => {
+        box.addEventListener("change", () => {
+          if (box.checked) {
+            boxes.forEach((other) => {
+              if (other !== box) other.checked = false;
+            });
+          }
         });
-
-        quizEl.appendChild(card);
       });
     }
 
-    function validateQuiz() {
-      let score = 0;
+    submitBtn.addEventListener("click", () => {
+      if (answered) return;
+      const checked = choicesEl.querySelector('input[type="checkbox"]:checked');
+      if (!checked) {
+        feedbackEl.textContent = "Coche une case avant de valider.";
+        return;
+      }
 
-      exercises.forEach((ex) => {
-        const card = quizEl.querySelector(`[data-id="${ex.id}"]`);
-        const checked = card.querySelector('input[type="checkbox"]:checked');
-        const feedback = card.querySelector(".feedback");
+      answered = true;
+      submitBtn.disabled = true;
+      const q = questions[currentIndex];
+      const chosen = Number(checked.value);
 
-        card.classList.remove("correct", "incorrect");
+      if (chosen === q.answer) {
+        correctCount += 1;
+        feedbackEl.textContent = `Bien joué ! ${q.explanation}`;
+      } else {
+        feedbackEl.textContent = `Raté pour cette fois. ${q.explanation}`;
+      }
 
-        if (!checked) {
-          card.classList.add("incorrect");
-          feedback.textContent = `Aucune case cochée. Réponse attendue : ${ex.explanation}`;
-          return;
-        }
+      updateImageClarity();
 
-        const selectedIndex = Number(checked.value);
-        if (selectedIndex === ex.answer) {
-          score += 1;
-          card.classList.add("correct");
-          feedback.textContent = `Bravo ! ${ex.explanation}`;
-        } else {
-          card.classList.add("incorrect");
-          feedback.textContent = `Pas tout à fait. ${ex.explanation}`;
-        }
-      });
+      if (currentIndex < questions.length - 1) {
+        nextBtn.textContent = "Question suivante";
+        nextBtn.classList.remove("hidden");
+      } else {
+        progressFill.style.width = "100%";
+        openFinalBtn.classList.remove("hidden");
+        nextBtn.textContent = "Voir la page finale";
+        nextBtn.classList.remove("hidden");
+      }
+    });
 
-      scoreEl.textContent = `Score : ${score} / ${exercises.length}`;
+    function showFinalPage() {
+      quizView.classList.add("hidden");
+      revealPanel.classList.add("hidden");
+      finalView.classList.remove("hidden");
+      finalScore.textContent = `Score final : ${correctCount} / 5 bonnes réponses.`;
     }
 
-    document.getElementById("validate-btn").addEventListener("click", validateQuiz);
-    document.getElementById("reset-btn").addEventListener("click", renderQuiz);
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showFinalPage();
+      }
+    });
 
-    renderQuiz();
+    openFinalBtn.addEventListener("click", showFinalPage);
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      currentIndex = 0;
+      correctCount = 0;
+      updateImageClarity();
+      finalView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      revealPanel.classList.remove("hidden");
+      renderQuestion();
+    });
+
+    updateImageClarity();
+    renderQuestion();
   </script>
 </body>
 </html>
-
