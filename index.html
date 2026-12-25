@@ -5,40 +5,36 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Parcours CE1 / CE2 — 5 défis</title>
   <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ko-bg: #fee2e2;
+      --ko-border: #dc2626;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f7fb;
-      color: #1f2937;
+      background: var(--bg);
+      color: var(--text);
       margin: 0;
       padding: 24px;
     }
 
-    .layout {
-      max-width: 980px;
+    .container {
+      max-width: 720px;
       margin: 0 auto;
-      display: grid;
-      grid-template-columns: 1.3fr 0.9fr;
-      gap: 24px;
-      align-items: start;
     }
 
-    @media (max-width: 800px) {
-      .layout {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .card, .reveal-panel {
-      background: #fff;
+    .card {
+      background: var(--card);
       border-radius: 14px;
-      padding: 22px;
+      padding: 26px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-    }
-
-    .reveal-panel {
-      position: sticky;
-      top: 24px;
-      text-align: center;
     }
 
     .progress-bar {
@@ -46,71 +42,106 @@
       background: #e5e7eb;
       border-radius: 999px;
       overflow: hidden;
-      margin: 12px 0 20px;
+      margin: 12px 0 22px;
     }
 
     .progress-fill {
       height: 100%;
       width: 0%;
-      background: #2563eb;
+      background: var(--primary);
       transition: width 0.3s ease;
     }
 
     .choices {
       display: grid;
-      gap: 10px;
-      margin: 14px 0;
+      gap: 12px;
+      margin: 18px 0;
     }
 
-    .choice {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 2px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 600;
       cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .choice-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .choice-btn.correct {
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: #14532d;
+    }
+
+    .choice-btn.incorrect {
+      border-color: var(--ko-border);
+      background: var(--ko-bg);
+      color: #7f1d1d;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .action-btn.secondary {
+      background: #e5e7eb;
+      color: #111827;
     }
 
     .reveal-frame {
       width: 100%;
+      max-width: 620px;
       aspect-ratio: 4 / 3;
       border-radius: 12px;
       overflow: hidden;
       background: #111827;
-      margin: 12px 0;
+      margin: 18px auto 22px;
     }
 
     .reveal-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      /* Niveau 0 : très flou ; passe à 0px à 5/5 bonnes réponses */
-      filter: blur(28px) contrast(0.7);
-      transform: scale(1.08);
-      transition: filter 0.5s ease, transform 0.5s ease;
-    }
-
-    .feedback {
-      min-height: 22px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 11px 16px;
-      font-weight: 600;
-      cursor: pointer;
-      background: #2563eb;
-      color: #fff;
-    }
-
-    button.secondary {
-      background: #e5e7eb;
-      color: #111827;
-      margin-left: 8px;
+      transition: filter 0.6s ease, transform 0.6s ease;
     }
 
     .hidden {
@@ -119,7 +150,7 @@
   </style>
 </head>
 <body>
-  <div class="layout">
+  <div class="container">
     <main class="card" id="quiz-view">
       <h1>Suite de 5 problèmes (CE1 → CE2)</h1>
       <p id="step-label">Question 1 / 5</p>
@@ -132,36 +163,27 @@
       <div class="choices" id="choices"></div>
       <div class="feedback" id="feedback"></div>
 
-      <button id="submit-btn" type="button">Valider cette question</button>
-      <button id="next-btn" type="button" class="secondary hidden">Question suivante</button>
+      <div class="actions">
+        <button id="submit-btn" type="button" class="action-btn" disabled>Valider ma réponse</button>
+        <button id="next-btn" type="button" class="action-btn secondary hidden">Question suivante</button>
+      </div>
     </main>
 
-    <aside class="reveal-panel">
-      <h3>Image mystère</h3>
-      <p id="clarity-label">Clarté : 0 / 5 réussites</p>
-      <div class="reveal-frame">
-        <!-- Remplacez l'URL par votre image déposée sur GitHub (ex: assets/recompense.jpg) -->
-        <img
-          id="mystery-img"
-          src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
-          alt="Image mystère à débloquer"
-        />
-      </div>
-      <button id="open-final-btn" type="button" class="hidden">Ouvrir la page finale</button>
-    </aside>
-
-    <section class="card hidden" id="final-view" style="grid-column: 1 / -1; text-align: center;">
-      <h2>Bravo ! Parcours terminé</h2>
+    <section class="card hidden" id="final-view" style="text-align: center;">
+      <h2>Parcours terminé</h2>
       <p id="final-score"></p>
-      <div class="reveal-frame" style="max-width: 640px; margin: 16px auto;">
+      <p id="final-hint"></p>
+
+      <div class="reveal-frame">
+        <!-- Remplacez par votre image locale sur GitHub (ex: assets/recompense.jpg) -->
         <img
           id="final-img"
           src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80"
-          alt="Image finale nette"
-          style="filter: none; transform: none;"
+          alt="Image mystère révélée"
         />
       </div>
-      <button id="restart-btn" type="button">Recommencer le quiz</button>
+
+      <button id="restart-btn" type="button" class="action-btn">Recommencer le quiz</button>
     </section>
   </div>
 
@@ -204,13 +226,15 @@
       }
     ];
 
-    // Flou décroissant selon le nombre de bonnes réponses (0 à 5)
-    const blurSteps = [28, 20, 14, 8, 3, 0];
+    const blurSteps = [30, 22, 16, 10, 4, 0];
 
     let currentIndex = 0;
+    let selectedIndex = null;
     let correctCount = 0;
-    let answered = false;
+    let validated = false;
 
+    const quizView = document.getElementById("quiz-view");
+    const finalView = document.getElementById("final-view");
     const stepLabel = document.getElementById("step-label");
     const progressFill = document.getElementById("progress-fill");
     const questionTitle = document.getElementById("question-title");
@@ -219,118 +243,100 @@
     const feedbackEl = document.getElementById("feedback");
     const submitBtn = document.getElementById("submit-btn");
     const nextBtn = document.getElementById("next-btn");
-    const clarityLabel = document.getElementById("clarity-label");
-    const mysteryImg = document.getElementById("mystery-img");
-    const openFinalBtn = document.getElementById("open-final-btn");
-    const quizView = document.getElementById("quiz-view");
-    const revealPanel = document.querySelector(".reveal-panel");
-    const finalView = document.getElementById("final-view");
     const finalScore = document.getElementById("final-score");
-
-    function updateImageClarity() {
-      const blur = blurSteps[Math.min(correctCount, 5)];
-      const scale = 1 + (blur / 28) * 0.08;
-      mysteryImg.style.filter = `blur(${blur}px) contrast(${0.7 + (correctCount / 5) * 0.3})`;
-      mysteryImg.style.transform = `scale(${scale})`;
-      clarityLabel.textContent = `Clarté : ${correctCount} / 5 réussites`;
-    }
+    const finalHint = document.getElementById("final-hint");
+    const finalImg = document.getElementById("final-img");
 
     function renderQuestion() {
-      answered = false;
+      selectedIndex = null;
+      validated = false;
       const q = questions[currentIndex];
+
       stepLabel.textContent = `Question ${currentIndex + 1} / ${questions.length}`;
       progressFill.style.width = `${(currentIndex / questions.length) * 100}%`;
       questionTitle.textContent = q.level;
       questionText.textContent = q.text;
       feedbackEl.textContent = "";
+
+      submitBtn.disabled = true;
+      submitBtn.classList.remove("hidden");
       nextBtn.classList.add("hidden");
-      submitBtn.disabled = false;
 
-      choicesEl.innerHTML = q.options
-        .map(
-          (opt, idx) => `
-            <label class="choice">
-              <input type="checkbox" name="q" value="${idx}" />
-              <span>${opt}</span>
-            </label>
-          `
-        )
-        .join("");
-
-      const boxes = choicesEl.querySelectorAll('input[type="checkbox"]');
-      boxes.forEach((box) => {
-        box.addEventListener("change", () => {
-          if (box.checked) {
-            boxes.forEach((other) => {
-              if (other !== box) other.checked = false;
-            });
-          }
+      choicesEl.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (validated) return;
+          selectedIndex = idx;
+          choicesEl.querySelectorAll(".choice-btn").forEach((el, i) => {
+            el.classList.toggle("selected", i === idx);
+          });
+          submitBtn.disabled = false;
         });
+        choicesEl.appendChild(btn);
       });
     }
 
     submitBtn.addEventListener("click", () => {
-      if (answered) return;
-      const checked = choicesEl.querySelector('input[type="checkbox"]:checked');
-      if (!checked) {
-        feedbackEl.textContent = "Coche une case avant de valider.";
-        return;
-      }
+      if (selectedIndex === null || validated) return;
+      validated = true;
 
-      answered = true;
-      submitBtn.disabled = true;
       const q = questions[currentIndex];
-      const chosen = Number(checked.value);
+      const buttons = choicesEl.querySelectorAll(".choice-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.answer) {
+          btn.classList.add("correct");
+        } else if (idx === selectedIndex) {
+          btn.classList.add("incorrect");
+        }
+      });
 
-      if (chosen === q.answer) {
+      if (selectedIndex === q.answer) {
         correctCount += 1;
-        feedbackEl.textContent = `Bien joué ! ${q.explanation}`;
+        feedbackEl.textContent = `Bravo ! ${q.explanation}`;
       } else {
-        feedbackEl.textContent = `Raté pour cette fois. ${q.explanation}`;
+        feedbackEl.textContent = `Pas tout à fait. ${q.explanation}`;
       }
 
-      updateImageClarity();
-
-      if (currentIndex < questions.length - 1) {
-        nextBtn.textContent = "Question suivante";
-        nextBtn.classList.remove("hidden");
-      } else {
-        progressFill.style.width = "100%";
-        openFinalBtn.classList.remove("hidden");
-        nextBtn.textContent = "Voir la page finale";
-        nextBtn.classList.remove("hidden");
-      }
+      submitBtn.classList.add("hidden");
+      nextBtn.textContent = currentIndex < questions.length - 1 ? "Question suivante" : "Découvrir l'image finale";
+      nextBtn.classList.remove("hidden");
     });
-
-    function showFinalPage() {
-      quizView.classList.add("hidden");
-      revealPanel.classList.add("hidden");
-      finalView.classList.remove("hidden");
-      finalScore.textContent = `Score final : ${correctCount} / 5 bonnes réponses.`;
-    }
 
     nextBtn.addEventListener("click", () => {
       if (currentIndex < questions.length - 1) {
         currentIndex += 1;
         renderQuestion();
       } else {
-        showFinalPage();
+        progressFill.style.width = "100%";
+        quizView.classList.add("hidden");
+        finalView.classList.remove("hidden");
+
+        const blur = blurSteps[Math.min(correctCount, 5)];
+        const scale = 1 + (blur / 30) * 0.1;
+        finalImg.style.filter = `blur(${blur}px) contrast(${0.65 + (correctCount / 5) * 0.35})`;
+        finalImg.style.transform = `scale(${scale})`;
+
+        finalScore.textContent = `Score final : ${correctCount} / 5 bonnes réponses.`;
+        finalHint.textContent =
+          correctCount === 5
+            ? "Image nette à 100 % !"
+            : "Réussissez plus de questions pour rendre l'image encore plus nette.";
       }
     });
-
-    openFinalBtn.addEventListener("click", showFinalPage);
 
     document.getElementById("restart-btn").addEventListener("click", () => {
       currentIndex = 0;
       correctCount = 0;
-      updateImageClarity();
       finalView.classList.add("hidden");
       quizView.classList.remove("hidden");
-      revealPanel.classList.remove("hidden");
       renderQuestion();
     });
 
-    updateImageClarity();
     renderQuestion();
   </script>
 </body>
