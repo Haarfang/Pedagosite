@@ -295,4 +295,171 @@
           const [blur, brightness, contrast, scale] = stages[idx];
           imgEl.style.filter =
             "blur(" + blur + "px) brightness(" + brightness + ") contrast(" + contrast + ")";
-          imgEl.style.transform = "
+          imgEl.style.transform = "scale(" + scale + ")";
+        }
+
+        function clearRevealTimers() {
+          if (revealTimer) {
+            clearTimeout(revealTimer);
+            revealTimer = null;
+          }
+          if (countdownInterval) {
+            clearInterval(countdownInterval);
+            countdownInterval = null;
+          }
+        }
+
+        function goAfterReveal() {
+          clearRevealTimers();
+          revealView.classList.add("hidden");
+
+          if (currentIndex < questions.length - 1) {
+            currentIndex += 1;
+            quizView.classList.remove("hidden");
+            renderQuestion();
+          } else {
+            showFinalView();
+          }
+        }
+
+        function showRevealInterlude(previousScore, newScore) {
+          quizView.classList.add("hidden");
+          revealView.classList.remove("hidden");
+
+          const isFinalWin = currentIndex === questions.length - 1 && newScore === questions.length;
+          revealTitle.textContent = isFinalWin
+            ? "5e bonne réponse ! Image révélée"
+            : "Bonne réponse ! L'image s'éclaircit...";
+          revealCaption.textContent = "Clarté : " + newScore + " / 5 bonnes réponses";
+
+          // On pose d'abord l'état sombre précédent sans transition, puis on anime vers le nouvel état
+          revealImg.style.transition = "none";
+          applyStageToImg(revealImg, previousScore);
+          void revealImg.offsetWidth;
+
+          revealImg.style.transition = "filter 1.4s ease, transform 1.4s ease";
+          applyStageToImg(revealImg, newScore);
+
+          let remainingSec = Math.ceil(REVEAL_DURATION_MS / 1000);
+          countdownText.textContent = "Reprise dans " + remainingSec + " s...";
+
+          clearRevealTimers();
+          countdownInterval = setInterval(function () {
+            remainingSec -= 1;
+            if (remainingSec > 0) {
+              countdownText.textContent = "Reprise dans " + remainingSec + " s...";
+            }
+          }, 1000);
+
+          revealTimer = setTimeout(goAfterReveal, REVEAL_DURATION_MS);
+        }
+
+        function showFinalView() {
+          progressFill.style.width = "100%";
+          quizView.classList.add("hidden");
+          revealView.classList.add("hidden");
+          finalView.classList.remove("hidden");
+
+          applyStageToImg(finalImg, correctCount);
+          finalScore.textContent = "Score final : " + correctCount + " / 5 bonnes réponses.";
+
+          if (correctCount === 5) {
+            finalHint.textContent = "Bravo ! L'image est 100 % nette et lumineuse.";
+          } else {
+            finalHint.textContent =
+              "L'image correspond à votre score (" +
+              correctCount +
+              "/5). Réussissez les 5 questions pour la voir nette.";
+          }
+        }
+
+        function handleAnswerClick(chosenIdx) {
+          if (validated) return;
+          validated = true;
+
+          const q = questions[currentIndex];
+          const buttons = choicesEl.querySelectorAll(".choice-btn");
+
+          buttons.forEach(function (btn, idx) {
+            btn.disabled = true;
+            if (idx === q.answer) {
+              btn.classList.add("correct");
+            } else if (idx === chosenIdx) {
+              btn.classList.add("incorrect");
+            }
+          });
+
+          lastAnswerWasCorrect = chosenIdx === q.answer;
+          if (lastAnswerWasCorrect) {
+            feedbackEl.textContent = "Bravo ! " + q.explanation;
+            nextBtn.textContent =
+              currentIndex < questions.length - 1
+                ? "Voir l'image s'éclaircir"
+                : "Découvrir l'image finale";
+          } else {
+            feedbackEl.textContent = "Pas tout à fait. " + q.explanation;
+            nextBtn.textContent =
+              currentIndex < questions.length - 1 ? "Question suivante" : "Voir le résultat";
+          }
+
+          nextBtn.classList.remove("hidden");
+        }
+
+        function renderQuestion() {
+          validated = false;
+          lastAnswerWasCorrect = false;
+          const q = questions[currentIndex];
+
+          stepLabel.textContent = "Question " + (currentIndex + 1) + " / " + questions.length;
+          progressFill.style.width = ((currentIndex / questions.length) * 100) + "%";
+          questionTitle.textContent = q.level;
+          questionText.textContent = q.text;
+          feedbackEl.textContent = "";
+          nextBtn.classList.add("hidden");
+
+          choicesEl.innerHTML = "";
+          q.options.forEach(function (opt, idx) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "choice-btn";
+            btn.textContent = opt;
+            btn.addEventListener("click", function () {
+              handleAnswerClick(idx);
+            });
+            choicesEl.appendChild(btn);
+          });
+        }
+
+        nextBtn.addEventListener("click", function () {
+          if (lastAnswerWasCorrect) {
+            const previousScore = correctCount;
+            correctCount += 1;
+            showRevealInterlude(previousScore, correctCount);
+          } else if (currentIndex < questions.length - 1) {
+            currentIndex += 1;
+            renderQuestion();
+          } else {
+            showFinalView();
+          }
+        });
+
+        skipRevealBtn.addEventListener("click", goAfterReveal);
+
+        document.getElementById("restart-btn").addEventListener("click", function () {
+          clearRevealTimers();
+          currentIndex = 0;
+          correctCount = 0;
+          finalView.classList.add("hidden");
+          revealView.classList.add("hidden");
+          quizView.classList.remove("hidden");
+          renderQuestion();
+        });
+
+        renderQuestion();
+      } catch (err) {
+        showError(err && err.message ? err.message : String(err));
+      }
+    })();
+  </script>
+</body>
+</html>
