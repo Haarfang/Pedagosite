@@ -79,35 +79,35 @@
         const questions = [
           {
             level: "Question 1",
-            text: "Quel est le 8eme mois de l'année",
+            text: "Quel est le 8eme mois de l'année ?",
             options: ["Juillet", "Août", "Septembre"],
             answer: 1,
-            explanation: "Le 8e mois de l'année est août."
+            explanation: "Le 8e mois est bien le mois d'Août."
           },
           {
             level: "Question 2",
-            text: "Comment s'appelle le fait d'ajouter des nombres entre eux",
+            text: "Comment s'appelle le fait d'ajouter des nombres entre eux ?",
             options: ["La soustraction", "L'addition", "La division"],
             answer: 1,
             explanation: "Ajouter des nombres entre eux s'appelle l'addition."
           },
           {
             level: "Question 3",
-            text: 'Utilisez un synonyme de "pousser" pour une plante',
+            text: "Quel est le synonyme de "pousser" pour une plante?",
             options: ["Grandir", "Fondre", "Sécher"],
             answer: 0,
             explanation: "Pour une plante, « grandir » (ou « croître ») est un synonyme de pousser."
           },
           {
             level: "Question 4",
-            text: "Qu'est ce qui annonce le printemps sur les arbres?",
+            text: "Quel indice annonce le printemps sur les arbres?",
             options: ["Les bourgeons", "Les feuilles mortes", "Le givre"],
             answer: 0,
             explanation: "Les bourgeons annoncent le printemps sur les arbres."
           },
           {
             level: "Question 5",
-            text: "Ou faisons-nous cuire une brioche?",
+            text: "Dans quel appareil se cuit une brioche ?",
             options: ["Au congélateur", "Au four", "Au micro-ondes"],
             answer: 1,
             explanation: "Une brioche se fait cuire au four."
@@ -304,8 +304,8 @@
             feedbackEl.textContent = "Bravo ! " + q.explanation;
             nextBtn.textContent =
               currentIndex < questions.length - 1
-                ? "Voir l'image s'éclaircir"
-                : "Découvrir l'image finale";
+                ? "Question suivante"
+                : "Et d'ailleurs, voici notre petite brioche !";
           } else {
             feedbackEl.textContent = "Pas tout à fait. " + q.explanation;
             nextBtn.textContent =
