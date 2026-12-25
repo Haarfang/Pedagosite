@@ -1,1 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz CE1 / CE2</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --primary: #2563eb;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ko-bg: #fee2e2;
+      --ko-border: #dc2626;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: #4b5563;
+      margin-top: 0;
+      margin-bottom: 24px;
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      border: 2px solid transparent;
+    }
+
+    .question-card.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .question-card.incorrect {
+      background: var(--ko-bg);
+      border-color: var(--ko-border);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dbeafe;
+      color: var(--primary);
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .choice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .choice input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    #validate-btn {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    #reset-btn {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    #score {
+      margin-top: 18px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>Exercices CE1 / CE2</h1>
+    <p class="subtitle">Coche une case par exercice puis clique sur <strong>Valider mes réponses</strong>.</p>
+
+    <div id="quiz"></div>
+
+    <div class="actions">
+      <button id="validate-btn" type="button">Valider mes réponses</button>
+      <button id="reset-btn" type="button">Recommencer</button>
+    </div>
+
+    <div id="score" aria-live="polite"></div>
+  </main>
+
+  <script>
+    const exercises = [
+      {
+        id: "ex1",
+        level: "CE1 • Calcul",
+        prompt: "Léo a 24 billes. Il en gagne 15 à la récréation. Combien a-t-il de billes maintenant ?",
+        options: ["39 billes", "49 billes", "9 billes"],
+        answer: 0,
+        explanation: "24 + 15 = 39 billes."
+      },
+      {
+        id: "ex2",
+        level: "CE1/CE2 • Français",
+        prompt: "Quelle phrase est correctement accordée au pluriel ?",
+        options: [
+          "Les petits chats boivent du lait.",
+          "Les petit chats boivent du lait.",
+          "Les petits chat boit du lait."
+        ],
+        answer: 0,
+        explanation: "Le déterminant « Les » entraîne le pluriel sur « petits » et « chats »."
+      },
+      {
+        id: "ex3",
+        level: "CE2 • Problème",
+        prompt: "Une boîte contient 6 œufs. Maman achète 4 boîtes. Combien y a-t-il d'œufs en tout ?",
+        options: ["10 œufs", "20 œufs", "24 œufs"],
+        answer: 2,
+        explanation: "4 × 6 = 24 œufs."
+      }
+    ];
+
+    const quizEl = document.getElementById("quiz");
+    const scoreEl = document.getElementById("score");
+
+    function renderQuiz() {
+      quizEl.innerHTML = "";
+      scoreEl.textContent = "";
+
+      exercises.forEach((ex, index) => {
+        const card = document.createElement("section");
+        card.className = "question-card";
+        card.dataset.id = ex.id;
+
+        const choicesHtml = ex.options
+          .map(
+            (opt, optIndex) => `
+              <label class="choice">
+                <input type="checkbox" name="${ex.id}" value="${optIndex}" />
+                <span>${opt}</span>
+              </label>
+            `
+          )
+          .join("");
+
+        card.innerHTML = `
+          <span class="badge">${ex.level}</span>
+          <div><strong>Exercice ${index + 1} :</strong> ${ex.prompt}</div>
+          <div class="choices">${choicesHtml}</div>
+          <div class="feedback"></div>
+        `;
+
+        // Comportement "case unique" par exercice (on décoche les autres si on en clique une)
+        const boxes = card.querySelectorAll('input[type="checkbox"]');
+        boxes.forEach((box) => {
+          box.addEventListener("change", () => {
+            if (box.checked) {
+              boxes.forEach((other) => {
+                if (other !== box) other.checked = false;
+              });
+            }
+          });
+        });
+
+        quizEl.appendChild(card);
+      });
+    }
+
+    function validateQuiz() {
+      let score = 0;
+
+      exercises.forEach((ex) => {
+        const card = quizEl.querySelector(`[data-id="${ex.id}"]`);
+        const checked = card.querySelector('input[type="checkbox"]:checked');
+        const feedback = card.querySelector(".feedback");
+
+        card.classList.remove("correct", "incorrect");
+
+        if (!checked) {
+          card.classList.add("incorrect");
+          feedback.textContent = `Aucune case cochée. Réponse attendue : ${ex.explanation}`;
+          return;
+        }
+
+        const selectedIndex = Number(checked.value);
+        if (selectedIndex === ex.answer) {
+          score += 1;
+          card.classList.add("correct");
+          feedback.textContent = `Bravo ! ${ex.explanation}`;
+        } else {
+          card.classList.add("incorrect");
+          feedback.textContent = `Pas tout à fait. ${ex.explanation}`;
+        }
+      });
+
+      scoreEl.textContent = `Score : ${score} / ${exercises.length}`;
+    }
+
+    document.getElementById("validate-btn").addEventListener("click", validateQuiz);
+    document.getElementById("reset-btn").addEventListener("click", renderQuiz);
+
+    renderQuiz();
+  </script>
+</body>
+</html>
 
