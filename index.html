@@ -211,42 +211,42 @@
 
       try {
         const questions = [
-          {
-            level: "Niveau 1 • CE1",
-            text: "Tom a 18 autocollants. Il en colle 7 sur son cahier. Combien lui en reste-t-il ?",
-            options: ["11", "25", "12"],
-            answer: 0,
-            explanation: "18 - 7 = 11 autocollants."
-          },
-          {
-            level: "Niveau 2 • CE1",
-            text: "Une fleuriste fait 3 bouquets de 5 roses. Combien utilise-t-elle de roses ?",
-            options: ["8 roses", "15 roses", "12 roses"],
-            answer: 1,
-            explanation: "3 × 5 = 15 roses."
-          },
-          {
-            level: "Niveau 3 • CE1/CE2",
-            text: "Nina part à 8 h 30. Le trajet dure 45 minutes. À quelle heure arrive-t-elle ?",
-            options: ["9 h 05", "9 h 15", "9 h 30"],
-            answer: 1,
-            explanation: "8 h 30 + 30 min = 9 h 00, puis + 15 min = 9 h 15."
-          },
-          {
-            level: "Niveau 4 • CE2",
-            text: "Un paquet contient 48 biscuits. On les partage équitablement entre 6 enfants. Combien chacun en a-t-il ?",
-            options: ["6 biscuits", "7 biscuits", "8 biscuits"],
-            answer: 2,
-            explanation: "48 ÷ 6 = 8 biscuits par enfant."
-          },
-          {
-            level: "Niveau 5 • CE2 (défi)",
-            text: "Paul achète un livre à 14 € et un jeu à 23 €. Il paie avec un billet de 50 €. Combien lui rend-on ?",
-            options: ["13 €", "17 €", "27 €"],
-            answer: 0,
-            explanation: "14 + 23 = 37 €, et 50 - 37 = 13 €."
-          }
-        ];
+  {
+    level: "Question 1",
+    text: "Quel est le 8eme mois de l'année",
+    options: ["Juillet", "Août", "Septembre"],
+    answer: 1,
+    explanation: "Le 8e mois de l'année est août."
+  },
+  {
+    level: "Question 2",
+    text: "Comment s'appelle le fait d'ajouter des nombres entre eux",
+    options: ["La soustraction", "L'addition", "La division"],
+    answer: 1,
+    explanation: "Ajouter des nombres entre eux s'appelle l'addition."
+  },
+  {
+    level: "Question 3",
+    text: 'Utilisez un synonyme de "pousser" pour une plante',
+    options: ["Grandir", "Fondre", "Sécher"],
+    answer: 0,
+    explanation: "Pour une plante, « grandir » (ou « croître ») est un synonyme de pousser."
+  },
+  {
+    level: "Question 4",
+    text: "Qu'est ce qui annonce le printemps sur les arbres?",
+    options: ["Les bourgeons", "Les feuilles mortes", "Le givre"],
+    answer: 0,
+    explanation: "Les bourgeons annoncent le printemps sur les arbres."
+  },
+  {
+    level: "Question 5",
+    text: "Ou faisons-nous cuire une brioche?",
+    options: ["Au congélateur", "Au four", "Au micro-ondes"],
+    answer: 1,
+    explanation: "Une brioche se fait cuire au four."
+  }
+];
 
         // Réglages progressifs selon le nombre de bonnes réponses (0 à 5)
         // [blurPx, brightness, contrast, scale]
