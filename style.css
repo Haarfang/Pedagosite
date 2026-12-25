@@ -1,1 +1,66 @@
 
+/* Couleurs & fond carte postale (jaune pastel + rose pastel) */
+:root {
+  --bg-1: #fff6d6;
+  --bg-2: #ffe3ec;
+  --primary: #c96480;
+  --primary-hover: #ad4d68;
+  --primary-soft: #fff0f5;
+  --accent: #e9c46a;
+  --border: rgba(201, 100, 128, 0.35);
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 224, 130, 0.55), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(248, 187, 208, 0.6), transparent 45%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 248, 214, 0.45) 0px,
+      rgba(255, 248, 214, 0.45) 18px,
+      rgba(255, 228, 238, 0.45) 18px,
+      rgba(255, 228, 238, 0.45) 36px
+    );
+}
+
+/* Bordure dentelée / timbre de carte postale sur .card */
+.card {
+  border: 2px dashed #e5989b;
+  outline: 8px solid #fffdf5;
+  box-shadow:
+    0 0 0 10px #f9c6d4,
+    0 18px 36px rgba(140, 74, 94, 0.14);
+}
+
+/* Liseré façon bord aérien de carte postale en haut de la carte */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 10px;
+  border-radius: 18px 18px 0 0;
+  background: repeating-linear-gradient(
+    -45deg,
+    #f4a7b9 0 12px,
+    #fff6d6 12px 24px,
+    #f7d060 24px 36px,
+    #fff6d6 36px 48px
+  );
+}
+
+/* Faux tampon postal discret en haut à droite */
+.card::after {
+  content: "POSTE";
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  padding: 4px 10px;
+  border: 2px solid rgba(201, 100, 128, 0.45);
+  border-radius: 999px;
+  color: rgba(201, 100, 128, 0.65);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  transform: rotate(10deg);
+  pointer-events: none;
+}
