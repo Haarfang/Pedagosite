@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carte mystère — 5 questions</title>
+  <title>Outil de révision — 5 questions</title>
   <link rel="icon" href="data:," />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -20,10 +20,47 @@
   </div>
 
   <div class="container">
-    <main class="card" id="quiz-view">
+    <section class="card" id="intro-view">
+      <div class="ribbon">🎓 Accueil</div>
+      <h1>Bienvenue dans ton outil personnalisé de révision</h1>
+      <p class="intro-subtitle">
+        Choisis un niveau d’école primaire pour démarrer ta fiche de 5 questions et révéler l’image pixel par pixel.
+      </p>
+
+      <div class="level-grid" role="group" aria-label="Choix du niveau">
+        <button type="button" class="level-card" data-level="CP">
+          <span class="level-badge">Niveau 1</span>
+          <strong>CP</strong>
+          <small>Premiers repères &amp; lecture</small>
+        </button>
+
+        <button type="button" class="level-card" data-level="CE1">
+          <span class="level-badge">Niveau 2</span>
+          <strong>CE1</strong>
+          <small>Calcul, mots &amp; nature</small>
+        </button>
+
+        <button type="button" class="level-card" data-level="CE2">
+          <span class="level-badge">Niveau 3</span>
+          <strong>CE2</strong>
+          <small>Consolidation &amp; logique</small>
+        </button>
+
+        <button type="button" class="level-card" data-level="CM1–CM2">
+          <span class="level-badge">Niveau 4</span>
+          <strong>CM1–CM2</strong>
+          <small>Approfondissement cycle 3</small>
+        </button>
+      </div>
+    </section>
+
+    <main class="card hidden" id="quiz-view">
       <div class="ribbon">📚 Cahier de révision</div>
       <h1>Suite de 5 questions</h1>
-      <p id="step-label">Question 1 / 5</p>
+      <div class="quiz-meta-row">
+        <p id="step-label">Question 1 / 5</p>
+        <button id="change-level-btn" type="button" class="link-btn">Changer de niveau</button>
+      </div>
       <div class="progress-bar">
         <div class="progress-fill" id="progress-fill"></div>
       </div>
@@ -36,7 +73,7 @@
 
       <button id="next-btn" type="button" class="action-btn hidden">Question suivante</button>
     </main>
-    
+
     <section class="card hidden" id="reveal-view" style="text-align: center;">
       <div class="ribbon">✨ Révélation en cours</div>
       <h2 id="reveal-title">Bonne réponse !</h2>
