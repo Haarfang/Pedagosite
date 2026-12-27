@@ -300,10 +300,59 @@
       });
     }
 
-    function startQuizWithLevel(level) {
+   function startQuizWithLevel(level) {
       selectedLevel = level;
       clearRevealTimers();
       currentIndex = 0;
       correctCount = 0;
       if (introView) introView.classList.add("hidden");
-      if (revealView
+      if (revealView) revealView.classList.add("hidden");
+      if (finalView) finalView.classList.add("hidden");
+      if (quizView) quizView.classList.remove("hidden");
+      renderQuestion();
+    }
+
+    levelCards.forEach(function (card) {
+      card.addEventListener("click", function () {
+        startQuizWithLevel(card.dataset.level || "CE1");
+      });
+    });
+
+    if (changeLevelBtn) {
+      changeLevelBtn.addEventListener("click", function () {
+        clearRevealTimers();
+        if (quizView) quizView.classList.add("hidden");
+        if (revealView) revealView.classList.add("hidden");
+        if (finalView) finalView.classList.add("hidden");
+        if (introView) introView.classList.remove("hidden");
+      });
+    }
+
+    nextBtn.addEventListener("click", function () {
+      if (lastAnswerWasCorrect) {
+        const previousScore = correctCount;
+        correctCount += 1;
+        showRevealInterlude(previousScore, correctCount);
+      } else if (currentIndex < questions.length - 1) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showFinalView();
+      }
+    });
+
+    skipRevealBtn.addEventListener("click", goAfterReveal);
+
+    document.getElementById("restart-btn").addEventListener("click", function () {
+      clearRevealTimers();
+      currentIndex = 0;
+      correctCount = 0;
+      finalView.classList.add("hidden");
+      revealView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      renderQuestion();
+    });
+  } catch (err) {
+    showError(err && err.message ? err.message : String(err));
+  }
+})();
