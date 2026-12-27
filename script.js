@@ -60,6 +60,7 @@
 
     const REVEAL_DURATION_MS = 2800;
 
+    let selectedLevel = "CE1";
     let currentIndex = 0;
     let correctCount = 0;
     let validated = false;
@@ -68,9 +69,13 @@
     let countdownInterval = null;
     let animFrameId = null;
 
+    const introView = document.getElementById("intro-view");
     const quizView = document.getElementById("quiz-view");
     const revealView = document.getElementById("reveal-view");
     const finalView = document.getElementById("final-view");
+
+    const levelCards = document.querySelectorAll(".level-card");
+    const changeLevelBtn = document.getElementById("change-level-btn");
 
     const stepLabel = document.getElementById("step-label");
     const progressFill = document.getElementById("progress-fill");
@@ -199,7 +204,8 @@
       revealTitle.textContent = isFinalWin
         ? "5e bonne réponse ! Image révélée"
         : "Bonne réponse ! L'image s'éclaircit...";
-      revealCaption.textContent = "Clarté : " + newScore + " / 5 bonnes réponses";
+      revealCaption.textContent =
+        "Niveau " + selectedLevel + " · Clarté : " + newScore + " / 5 bonnes réponses";
 
       animatePixelReveal(revealCanvas, previousScore, newScore, 1400);
 
@@ -226,7 +232,8 @@
       const [finalW, finalB] = pixelStages[Math.min(correctCount, pixelStages.length - 1)];
       drawPixelated(finalCanvas, finalW, finalB);
 
-      finalScore.textContent = "Score final : " + correctCount + " / 5 bonnes réponses.";
+      finalScore.textContent =
+        "Niveau " + selectedLevel + " · Score final : " + correctCount + " / 5 bonnes réponses.";
       finalHint.textContent =
         correctCount === 5
           ? "Bravo ! L'image est 100 % nette et lumineuse."
@@ -272,7 +279,8 @@
       lastAnswerWasCorrect = false;
       const q = questions[currentIndex];
 
-      stepLabel.textContent = "Question " + (currentIndex + 1) + " / " + questions.length;
+      stepLabel.textContent =
+        "Niveau " + selectedLevel + " · Question " + (currentIndex + 1) + " / " + questions.length;
       progressFill.style.width = (currentIndex / questions.length) * 100 + "%";
       questionTitle.textContent = q.level;
       questionText.textContent = q.text;
@@ -292,34 +300,10 @@
       });
     }
 
-    nextBtn.addEventListener("click", function () {
-      if (lastAnswerWasCorrect) {
-        const previousScore = correctCount;
-        correctCount += 1;
-        showRevealInterlude(previousScore, correctCount);
-      } else if (currentIndex < questions.length - 1) {
-        currentIndex += 1;
-        renderQuestion();
-      } else {
-        showFinalView();
-      }
-    });
-
-    skipRevealBtn.addEventListener("click", goAfterReveal);
-
-    document.getElementById("restart-btn").addEventListener("click", function () {
+    function startQuizWithLevel(level) {
+      selectedLevel = level;
       clearRevealTimers();
       currentIndex = 0;
       correctCount = 0;
-      finalView.classList.add("hidden");
-      revealView.classList.add("hidden");
-      quizView.classList.remove("hidden");
-      renderQuestion();
-    });
-
-    renderQuestion();
-  } catch (err) {
-    showError(err && err.message ? err.message : String(err));
-  }
-})();
-
+      if (introView) introView.classList.add("hidden");
+      if (revealView
